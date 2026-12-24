@@ -10,7 +10,7 @@
 @media (prefers-color-scheme:dark){:root{--fondo:#140f0e;--hoja:#211917;--tinta:#f7eeec;--suave:#c0aca8;--caja:#2e2321}}
 *{box-sizing:border-box;margin:0}
 body{font:16px/1.5 system-ui,sans-serif;background:var(--fondo);color:var(--tinta);padding:16px}
-main{max-width:440px;margin:auto;background:var(--hoja);border-radius:28px;overflow:hidden}
+main{max-width:440px;margin:auto;background:var(--hoja);border-radius:28px;overflow:hidden;padding-bottom:24px}
 header{background:var(--rojo);color:#fff;padding:24px 22px 0}
 h1{font-size:1.85rem;line-height:1.15;margin-top:4px}
 .pulso{display:block;width:100%;height:48px;fill:none;stroke:#fff;stroke-width:3;stroke-linejoin:round}
@@ -26,12 +26,11 @@ small{display:block;color:var(--suave)}
 .llamar{flex:1;background:var(--rojo);color:#fff}
 .llamar small{color:#fff;font-weight:400}
 .wa{background:#146c43;color:#fff;display:flex;align-items:center}
-button,.n123{display:block;width:100%;border:2px solid var(--rojo);border-radius:14px;padding:13px;background:none;color:var(--tinta);font:700 1rem system-ui,sans-serif;text-align:center;text-decoration:none;cursor:pointer;margin-bottom:8px}
-a:focus-visible,button:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
+.n123{display:block;width:100%;border:2px solid var(--rojo);border-radius:14px;padding:13px;background:none;color:var(--tinta);font:700 1rem system-ui,sans-serif;text-align:center;text-decoration:none;cursor:pointer;margin-bottom:8px}
+a:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
 ol{padding-left:20px}
-#qr{background:#fff;padding:16px;width:212px;margin:0 auto 10px;border-radius:14px}
+#qr{background:#fff;padding:16px;width:212px;margin:0 auto;border-radius:14px}
 #qr canvas,#qr img{width:180px;height:180px}
-footer{text-align:center;color:var(--suave);padding:12px 22px 24px}
 </style>
 </head>
 <body>
@@ -51,11 +50,8 @@ footer{text-align:center;color:var(--suave);padding:12px 22px 24px}
   </div>
 </section>
 <section>
-  <h2>Gracias por detenerte a ayudarme ❤️</h2>
   <a class="n123" href="tel:123">Llamar a emergencias: 123</a>
   <div id="contactos"></div>
-  <button id="ubicacion">📍 Enviar mi ubicación a mi mamá</button>
-  <p id="aviso" role="status"></p>
 </section>
 <section>
   <h2>Mientras llega la ayuda</h2>
@@ -63,9 +59,7 @@ footer{text-align:center;color:var(--suave);padding:12px 22px 24px}
 </section>
 <section>
   <div id="qr"></div>
-  <button id="descargar">Descargar sticker para imprimir</button>
 </section>
-<footer>Hecho en Neiva, Huila 🌄<br>Actualizado: diciembre de 2026</footer>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -81,33 +75,7 @@ contactos.forEach(([nombre, parentesco, tel]) => {
   $("contactos").insertAdjacentHTML("beforeend",
     `<div class="contacto"><a class="llamar" href="tel:+${tel}">📞 ${nombre}<small>${parentesco}</small></a><a class="wa" href="${wa(tel, mensaje)}">WhatsApp</a></div>`);
 });
-$("ubicacion").onclick = () => {
-  const fallo = () => $("aviso").textContent = "No se pudo obtener la ubicación. Llama directamente.";
-  if (!navigator.geolocation) return fallo();
-  $("aviso").textContent = "Buscando ubicación…";
-  navigator.geolocation.getCurrentPosition(p => {
-    $("aviso").textContent = "";
-    location.href = wa(contactos[0][2], mensaje + " Ubicación: https://maps.google.com/?q=" + p.coords.latitude + "," + p.coords.longitude);
-  }, fallo, {enableHighAccuracy: true, timeout: 15000});
-};
 if (window.QRCode) new QRCode($("qr"), {text: location.href.split("#")[0], width: 720, height: 720, correctLevel: QRCode.CorrectLevel.Q});
-$("descargar").onclick = () => {
-  const qr = $("qr").querySelector("canvas");
-  if (!qr) return;
-  const c = document.createElement("canvas");
-  c.width = 900; c.height = 1200;
-  const x = c.getContext("2d");
-  x.fillStyle = "#fff"; x.fillRect(0, 0, 900, 1200);
-  x.fillStyle = "#b3261e"; x.fillRect(0, 0, 900, 200); x.fillRect(0, 1010, 900, 190);
-  x.fillStyle = "#fff"; x.textAlign = "center";
-  x.font = "bold 92px sans-serif"; x.fillText("EMERGENCIA", 450, 110);
-  x.font = "44px sans-serif"; x.fillText("Escanéame  •  RH O+", 450, 172);
-  x.font = "bold 54px sans-serif"; x.fillText("Mamá: 315 511 4291", 450, 1090);
-  x.font = "40px sans-serif"; x.fillText("Holman L. Ortiz Aroca", 450, 1158);
-  x.drawImage(qr, 90, 245, 720, 720);
-  const a = document.createElement("a");
-  a.href = c.toDataURL("image/png"); a.download = "sticker-emergencia.png"; a.click();
-};
 </script>
 </body>
 </html>
